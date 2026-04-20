@@ -1,0 +1,79 @@
+@Service
+public class Service{
+   
+
+//SERVICIOS 1. Servicio principalsolicitarPrestamo(PrestamoDTO dto)
+//Validaciones:
+//Validar que el usuario esté activo
+//Validar que el equipo esté disponible
+//Validar que el usuario no tenga más de 2 préstamos activos
+//Si falla algo → estado = RECHAZADO
+//Si todo pasa → estado = SOLICITADO
+
+    @Autowired UsuarioRepo usuarioRepo;
+    @Autowired EquipoRepo equipoRepo;
+    @Autowired PrestamoRepo prestamoRepo;
+
+    public Prestamo solicitarPrestamo(Long usuarioId, Long equipoId, LocalDate fechaDevolucion) {
+        Usuario usuario = usuarioRepo.findById(usuarioId).orElseThrow();
+        Equipo equipo = equipoRepo.findById(equipoId).orElseThrow();
+
+        Prestamo p = new Prestamo();
+        p.usuario = usuario;
+        p.equipo = equipo;
+        p.fechaSolicitud = LocalDate.now();
+        p.fechaDevolucion = fechaDevolucion;
+
+        boolean valido = true;
+
+        if (!usuario.activo) valido = false;
+        if (!equipo.disponible) valido = false;
+
+        List<Prestamo> activos = prestamoRepo.findByUsuarioAndEstadoIn(
+                usuario,
+                List.of("SOLICITADO", "APROBADO")
+        );
+
+        if (activos.size() >= 2) valido = false;
+
+        p.estado = valido ? "SOLICITADO" : "RECHAZADO";
+
+        return prestamoRepo.save(p);
+    }
+
+    public Prestamo aprobarPrestamo(Long id) {
+        Prestamo p = prestamoRepo.findById(id).orElseThrow();
+
+        if (p.estado.equals("SOLICITADO")) {
+            p.estado = "APROBADO";
+            p.equipo.disponible = false;
+            equipoRepo.save(p.equipo);
+        }
+
+        return prestamoRepo.save(p);
+    }
+
+    public Prestamo devolver(Long id) {
+        Prestamo p = prestamoRepo.findById(id).orElseThrow();
+
+        p.estado = "DEVUELTO";
+        p.equipo.disponible = true;
+        equipoRepo.save(p.equipo);
+
+        return prestamoRepo.save(p);
+    }
+
+    public Prestamo rechazar(Long id) {
+        Prestamo p = prestamoRepo.findById(id).orElseThrow();
+
+        if (p.estado.equals("SOLICITADO")) {
+            p.estado = "RECHAZADO";
+        }
+
+        return prestamoRepo.save(p);
+    }
+
+    public List<Equipo> buscar(String nombre) {
+        return equipoRepo.findByNombreContainingAndDisponibleTrue(nombre);
+    }
+}

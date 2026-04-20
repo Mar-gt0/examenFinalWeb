@@ -1,0 +1,33 @@
+@RestController
+@RequestMapping("/prestamos")
+class PrestamoController {
+
+    @Autowired PrestamoService service;
+
+    @PostMapping("/solicitar")
+    public Prestamo solicitar(@RequestParam Long usuarioId, @RequestParam Long equipoId,@RequestParam String fecha) {
+
+        return service.solicitarPrestamo(usuarioId, equipoId, LocalDate.parse(fecha)
+        );
+    }
+
+    @PostMapping("/aprobar/{id}")
+    public Prestamo aprobar(@PathVariable Long id) {
+        return service.aprobarPrestamo(id);
+    }
+
+    @PostMapping("/devolver/{id}")
+    public Prestamo devolver(@PathVariable Long id) {
+        return service.devolver(id);
+    }
+
+    @PostMapping("/rechazar/{id}")
+    public Prestamo rechazar(@PathVariable Long id) {
+        return service.rechazar(id);
+    }
+
+    @GetMapping("/equipos")
+    public List<Equipo> buscar(@RequestParam String nombre) {
+        return service.buscar(nombre);
+    }
+}

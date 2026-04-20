@@ -1,0 +1,16 @@
+@Entity
+class Prestamo {
+    @Id @GeneratedValue
+    public Long id;
+
+    public LocalDate fechaSolicitud;
+    public LocalDate fechaDevolucion;
+
+    @ManyToOne
+    public Usuario usuario;
+
+    @ManyToOne
+    public Equipo equipo;
+
+    public String estado; // SOLICITADO, APROBADO, etc
+}

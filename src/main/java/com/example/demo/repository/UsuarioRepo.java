@@ -1,0 +1,1 @@
+interface UsuarioRepo extends JpaRepository<Usuario, Long> {}
